@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Configure base URL based on environment
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://3.108.52.42:5000/api';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://3.108.52.42:5000/api';
 
 // Create axios instance with default configuration
 const axiosInstance = axios.create({
