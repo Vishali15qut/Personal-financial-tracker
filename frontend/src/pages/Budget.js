@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Container, Row, Col, Card, Button, Table, Modal, Form, Alert, Badge, Dropdown, ProgressBar } from 'react-bootstrap';
 import { FaPlus, FaEdit, FaTrash, FaChartBar, FaDownload, FaFilter, FaEye, FaExclamationTriangle, FaBell } from 'react-icons/fa';
 import { toast } from 'react-toastify';
-import axios from 'axios';
+import axiosInstance from '../config/axios';
 import { useAuth } from '../context/AuthContext';
 import { Doughnut, Bar } from 'react-chartjs-2';
 import {
@@ -84,9 +84,7 @@ const Budget = () => {
 
   const fetchBudgets = async () => {
     try {
-      const response = await axios.get('/api/budget', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axiosInstance.get('/budget');
       setBudgets(response.data.data || []);
     } catch (error) {
       toast.error('Failed to fetch budget records');
@@ -98,9 +96,7 @@ const Budget = () => {
 
   const fetchExpenses = async () => {
     try {
-      const response = await axios.get('/api/expenses', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axiosInstance.get('/expenses');
       setExpenses(response.data.data || []);
     } catch (error) {
       console.error('Error fetching expenses:', error);
@@ -109,9 +105,7 @@ const Budget = () => {
 
   const fetchUtilization = async () => {
     try {
-      const response = await axios.get('/api/budget/utilization', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axiosInstance.get('/budget/utilization');
       // Normalize API shape to what charts expect
       const data = response?.data?.data?.utilization || [];
       const budgetsForCharts = data.map(item => ({
@@ -135,14 +129,10 @@ const Budget = () => {
       };
 
       if (editingBudget) {
-        await axios.put(`/api/budget/${editingBudget._id}`, budgetData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.put(`/budget/${editingBudget._id}`, budgetData);
         toast.success('Budget updated successfully');
       } else {
-        await axios.post('/api/budget', budgetData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.post('/budget', budgetData);
         toast.success('Budget created successfully');
       }
 
@@ -177,9 +167,7 @@ const Budget = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this budget?')) {
       try {
-        await axios.delete(`/api/budget/${id}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.delete(`/budget/${id}`);
         toast.success('Budget deleted successfully');
         fetchBudgets();
         fetchUtilization();
@@ -209,11 +197,9 @@ const Budget = () => {
 
   const toggleBudgetStatus = async (budget) => {
     try {
-      await axios.put(`/api/budget/${budget._id}`, {
+      await axiosInstance.put(`/budget/${budget._id}`, {
         ...budget,
         isActive: !budget.isActive
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
       });
       toast.success(`Budget ${budget.isActive ? 'deactivated' : 'activated'} successfully`);
       fetchBudgets();

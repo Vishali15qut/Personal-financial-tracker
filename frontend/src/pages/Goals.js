@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Button, Table, Modal, Form, Alert, Badge, Dropdown, ProgressBar } from 'react-bootstrap';
 import { FaPlus, FaEdit, FaTrash, FaChartBar, FaDownload, FaFilter, FaEye } from 'react-icons/fa';
 import { toast } from 'react-toastify';
-import axios from 'axios';
+import axiosInstance from '../config/axios';
 import { useAuth } from '../context/AuthContext';
 import { Doughnut, Bar } from 'react-chartjs-2';
 import {
@@ -107,9 +107,7 @@ const Goals = () => {
 
   const fetchGoals = async () => {
     try {
-      const response = await axios.get('/api/goals', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axiosInstance.get('/goals');
       setGoals(response.data.data || []);
     } catch (error) {
       toast.error('Failed to fetch goals');
@@ -121,9 +119,7 @@ const Goals = () => {
 
   const fetchAnalytics = async () => {
     try {
-      const response = await axios.get('/api/goals/analytics', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axiosInstance.get('/goals/analytics');
       setAnalytics(response.data);
     } catch (error) {
       console.error('Error fetching analytics:', error);
@@ -147,14 +143,10 @@ const Goals = () => {
       goalData = cleanObject(goalData);
 
       if (editingGoal) {
-        await axios.put(`/api/goals/${editingGoal._id}`, goalData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.put(`/goals/${editingGoal._id}`, goalData);
         toast.success('Goal updated successfully');
       } else {
-        await axios.post('/api/goals', goalData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.post('/goals', goalData);
         toast.success('Goal created successfully');
       }
 
@@ -170,12 +162,10 @@ const Goals = () => {
   const handleContribution = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`/api/goals/${selectedGoal._id}/contribute`, {
+      await axiosInstance.post(`/goals/${selectedGoal._id}/contribute`, {
         amount: parseFloat(contributionData.amount),
         date: contributionData.date,
         description: contributionData.description
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
       });
       toast.success('Contribution added successfully');
       setShowContributionModal(false);
@@ -213,9 +203,7 @@ const Goals = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this goal?')) {
       try {
-        await axios.delete(`/api/goals/${id}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.delete(`/goals/${id}`);
         toast.success('Goal deleted successfully');
         fetchGoals();
         fetchAnalytics();

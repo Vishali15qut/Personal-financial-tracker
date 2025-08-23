@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Button, Table, Modal, Form, Alert, Badge, Dropdown, ProgressBar } from 'react-bootstrap';
 import { FaPlus, FaEdit, FaTrash, FaChartBar, FaDownload, FaFilter, FaEye, FaExclamationTriangle } from 'react-icons/fa';
 import { toast } from 'react-toastify';
-import axios from 'axios';
+import axiosInstance from '../config/axios';
 import { useAuth } from '../context/AuthContext';
 import { Line, Doughnut, Bar } from 'react-chartjs-2';
 import {
@@ -94,9 +94,7 @@ const Expenses = () => {
 
   const fetchExpenses = async () => {
     try {
-      const response = await axios.get('/api/expenses', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axiosInstance.get('/expenses');
       const list = response.data.data || [];
       setExpenses(list);
       // Optimistically compute totals from list
@@ -120,9 +118,7 @@ const Expenses = () => {
 
   const fetchBudgets = async () => {
     try {
-      const response = await axios.get('/api/budget', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axiosInstance.get('/budget');
       setBudgets(response.data.data || []);
     } catch (error) {
       console.error('Error fetching budgets:', error);
@@ -131,9 +127,7 @@ const Expenses = () => {
 
   const fetchAnalytics = async () => {
     try {
-      const response = await axios.get('/api/expenses/analytics', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axiosInstance.get('/expenses/analytics');
       const data = response?.data?.data;
       if (data) {
         // Map backend shape to UI expectations
@@ -279,14 +273,10 @@ const Expenses = () => {
       };
 
       if (editingExpense) {
-        await axios.put(`/api/expenses/${editingExpense._id}`, expenseData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.put(`/expenses/${editingExpense._id}`, expenseData);
         toast.success('Expense updated successfully');
       } else {
-        await axios.post('/api/expenses', expenseData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.post('/expenses', expenseData);
         toast.success('Expense added successfully');
       }
 
@@ -326,9 +316,7 @@ const Expenses = () => {
   const handleDelete = async (id) => {
     if (window.confirm('Are you sure you want to delete this expense record?')) {
       try {
-        await axios.delete(`/api/expenses/${id}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.delete(`/expenses/${id}`);
         toast.success('Expense deleted successfully');
         const next = expenses.filter(e => e._id !== id);
         setExpenses(next);
@@ -366,9 +354,7 @@ const Expenses = () => {
 
   const handleDuplicate = async (expense) => {
     try {
-      await axios.post(`/api/expenses/${expense._id}/duplicate`, {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await axiosInstance.post(`/expenses/${expense._id}/duplicate`, {});
       toast.success('Expense duplicated successfully');
       fetchExpenses();
       fetchAnalytics();

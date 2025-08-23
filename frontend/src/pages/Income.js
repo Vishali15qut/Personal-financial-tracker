@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Container, Row, Col, Card, Button, Table, Modal, Form, Alert, Badge, Dropdown } from 'react-bootstrap';
 import { FaPlus, FaEdit, FaTrash, FaChartBar, FaDownload, FaFilter, FaEye } from 'react-icons/fa';
 import { toast } from 'react-toastify';
-import axios from 'axios';
+import axiosInstance from '../config/axios';
 import { useAuth } from '../context/AuthContext';
 import { Line, Doughnut } from 'react-chartjs-2';
 import {
@@ -117,9 +117,7 @@ const Income = () => {
 
   const fetchIncomes = async () => {
     try {
-      const response = await axios.get('/api/income', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axiosInstance.get('/income');
       const list = response.data.data || [];
       setIncomes(list);
       // Optimistically update analytics-derived totals using list
@@ -138,9 +136,7 @@ const Income = () => {
 
   const fetchAnalytics = async () => {
     try {
-      const response = await axios.get('/api/income/analytics', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await axiosInstance.get('/income/analytics');
 
       const data = response?.data?.data;
       if (data) {
@@ -195,14 +191,10 @@ const Income = () => {
       };
 
       if (editingIncome) {
-        await axios.put(`/api/income/${editingIncome._id}`, incomeData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.put(`/income/${editingIncome._id}`, incomeData);
         toast.success('Income updated successfully');
       } else {
-        await axios.post('/api/income', incomeData, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.post('/income', incomeData);
         toast.success('Income added successfully');
       }
 
@@ -235,9 +227,7 @@ const Income = () => {
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this income record?')) return;
       try {
-        await axios.delete(`/api/income/${id}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        await axiosInstance.delete(`/income/${id}`);
         toast.success('Income deleted successfully');
       // Update list locally for instant UI feedback
       const next = incomes.filter(i => i._id !== id);
@@ -271,9 +261,7 @@ const Income = () => {
 
   const handleDuplicate = async (income) => {
     try {
-      await axios.post(`/api/income/${income._id}/duplicate`, {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await axiosInstance.post(`/income/${income._id}/duplicate`, {});
       toast.success('Income duplicated successfully');
       fetchIncomes();
       fetchAnalytics();

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
-import axios from 'axios';
+import axiosInstance from '../config/axios';
 
 const AuthContext = createContext();
 
@@ -59,12 +59,14 @@ const authReducer = (state, action) => {
 export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
-  // Set auth token header
+  // Set auth token header - now handled by axios interceptor
   const setAuthToken = (token) => {
+    // Token is now handled by axios interceptor in config/axios.js
+    // Just store in localStorage, interceptor will pick it up
     if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      localStorage.setItem('token', token);
     } else {
-      delete axios.defaults.headers.common['Authorization'];
+      localStorage.removeItem('token');
     }
   };
 
@@ -81,7 +83,7 @@ export const AuthProvider = ({ children }) => {
   // Load user from API
   const loadUser = async () => {
     try {
-      const res = await axios.get('/api/auth/profile');
+      const res = await axiosInstance.get('/auth/profile');
       dispatch({
         type: 'LOAD_USER_SUCCESS',
         payload: res.data.data
@@ -94,7 +96,7 @@ export const AuthProvider = ({ children }) => {
   // Login user
   const login = async (email, password) => {
     try {
-      const res = await axios.post('/api/auth/login', { email, password });
+      const res = await axiosInstance.post('/auth/login', { email, password });
       dispatch({
         type: 'LOGIN_SUCCESS',
         payload: res.data.data
@@ -113,7 +115,7 @@ export const AuthProvider = ({ children }) => {
   // Register user
   const register = async (name, email, password) => {
     try {
-      const res = await axios.post('/api/auth/register', { name, email, password });
+      const res = await axiosInstance.post('/auth/register', { name, email, password });
       dispatch({
         type: 'LOGIN_SUCCESS',
         payload: res.data.data
@@ -138,7 +140,7 @@ export const AuthProvider = ({ children }) => {
   // Update user profile
   const updateProfile = async (userData) => {
     try {
-      const res = await axios.put('/api/auth/profile', userData);
+      const res = await axiosInstance.put('/auth/profile', userData);
       dispatch({
         type: 'UPDATE_USER',
         payload: res.data.data

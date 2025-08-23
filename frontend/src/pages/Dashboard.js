@@ -13,7 +13,7 @@ import {
   ArcElement,
   BarElement,
 } from 'chart.js';
-import axios from 'axios';
+import axiosInstance from '../config/axios';
 import { FaDollarSign, FaChartLine, FaExclamationTriangle, FaCheckCircle } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 
@@ -48,15 +48,15 @@ const Dashboard = () => {
       const config = { headers: { Authorization: `Bearer ${token}` } };
       // Fire requests in parallel, but don't fail all if one fails
       const results = await Promise.allSettled([
-        axios.get('/api/income/analytics', config),
-        axios.get('/api/expenses/analytics', config),
-        axios.get('/api/budget/utilization', config),
-        axios.get('/api/goals/analytics', config),
-        axios.get('/api/income?limit=5', config),
-        axios.get('/api/expenses?limit=5', config),
+        axiosInstance.get('/income/analytics', config),
+        axiosInstance.get('/expenses/analytics', config),
+        axiosInstance.get('/budget/utilization', config),
+        axiosInstance.get('/goals/analytics', config),
+        axiosInstance.get('/income?limit=5', config),
+        axiosInstance.get('/expenses?limit=5', config),
         // Full lists for reliable totals/graphs fallback
-        axios.get('/api/income?limit=1000', config),
-        axios.get('/api/expenses?limit=1000', config)
+        axiosInstance.get('/income?limit=1000', config),
+        axiosInstance.get('/expenses?limit=1000', config)
       ]);
 
       const incomeRes = results[0].status === 'fulfilled' ? results[0].value : null;

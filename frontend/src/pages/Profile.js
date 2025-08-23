@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Container, Row, Col, Card, Button, Form, Alert, Badge, Modal } from 'react-bootstrap';
 import { FaUser, FaEnvelope, FaCalendar, FaGlobe, FaEdit, FaKey, FaTrash, FaSave } from 'react-icons/fa';
 import { toast } from 'react-toastify';
-import axios from 'axios';
+import axiosInstance from '../config/axios';
 import { useAuth } from '../context/AuthContext';
 
 const Profile = () => {
@@ -84,11 +84,9 @@ const Profile = () => {
     setLoading(true);
     
     try {
-      await axios.put('/api/auth/change-password', {
+      await axiosInstance.put('/auth/change-password', {
         currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
       });
       
       toast.success('Password changed successfully');
@@ -109,9 +107,7 @@ const Profile = () => {
     setLoading(true);
     
     try {
-      await axios.delete('/api/auth/profile', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await axiosInstance.delete('/auth/profile');
       
       toast.success('Account deleted successfully');
       logout();
